@@ -79,7 +79,11 @@ class Cp2kRun(BiobbObject):
             # The biobb_cp2k image has its conda environment in /usr/local
             self.env_vars_dict["CP2K_DATA_DIR"] = "/usr/local/cp2k_aux/cp2k_data"
         else:
-            self.env_vars_dict["CP2K_DATA_DIR"] = str(Path(os.getenv("CONDA_PREFIX", "")).joinpath('cp2k_aux').joinpath('cp2k_data'))
+            # Data copied to $CONDA_PREFIX/cp2k_aux by the bioconda recipe, else the one of the package (pip install)
+            data_dir = Path(os.getenv("CONDA_PREFIX", "")).joinpath('cp2k_aux', 'cp2k_data')
+            if not data_dir.is_dir():
+                data_dir = Path(__file__).parent.joinpath('cp2k_data')
+            self.env_vars_dict["CP2K_DATA_DIR"] = str(data_dir)
 
         # Command line, run in the temporary folder
         # cp2k.sopt -i benzene_dimer.inp -o mp2_test.out

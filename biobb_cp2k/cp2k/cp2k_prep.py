@@ -216,7 +216,11 @@ class Cp2kPrep(BiobbObject):
                 msg = f"{type(self).__name__}: ERROR: Simulation type {self.simulation_type} not defined"
                 fu.log(msg, self.out_log)
                 raise SystemExit(msg)
-            inp_path = str(Path(os.getenv("CONDA_PREFIX", "")).joinpath('cp2k_aux', 'cp2k_in', f'cp2k_{self.simulation_type}.inp'))
+            # Templates copied to $CONDA_PREFIX/cp2k_aux by the bioconda recipe, else the ones of the package (pip install)
+            inp_dir = Path(os.getenv("CONDA_PREFIX", "")).joinpath('cp2k_aux', 'cp2k_in')
+            if not inp_dir.is_dir():
+                inp_dir = Path(__file__).parent.joinpath('cp2k_in')
+            inp_path = str(inp_dir.joinpath(f'cp2k_{self.simulation_type}.inp'))
         if not inp_path and not self.cp2k_in:
             msg = f"{type(self).__name__}: ERROR: Neither simulation_type, input_inp_path nor cp2k_in were defined"
             fu.log(msg, self.out_log)
